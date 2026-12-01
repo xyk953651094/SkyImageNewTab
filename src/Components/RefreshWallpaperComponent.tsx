@@ -4,7 +4,7 @@ import {ReloadOutlined} from "@ant-design/icons";
 import {createThemedMessage, isEmpty} from "../TypeScripts/PublicFunctions";
 import {getExtensionStorage, setExtensionStorage} from "../TypeScripts/StorageFunctions";
 import {httpRequest, HttpRequestError} from "../TypeScripts/RequestFunctions";
-import {clientId, deviceType, imageHistoryMaxSize, imageSwitchingInterval} from "../TypeScripts/PublicConstants";
+import {clientId, imageHistoryMaxSize, imageSwitchingInterval} from "../TypeScripts/PublicConstants";
 import {
     ImageHistoryItemInterface,
     PreferenceInterface,
@@ -42,7 +42,7 @@ async function fetchWallpaper(preference: PreferenceInterface): Promise<Unsplash
         headers: {},
         data: {
             client_id: preference.accessKey || clientId,
-            orientation: (deviceType === "iPhone" || deviceType === "Android") ? "portrait" : "landscape",
+            orientation: "landscape",
             ...(preference.customTopic
                 ? {query: topicsParam}
                 : {topics: topicsParam}),

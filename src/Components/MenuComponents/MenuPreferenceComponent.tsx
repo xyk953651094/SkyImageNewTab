@@ -151,7 +151,7 @@ function MenuPreferenceComponent(props: MenuPreferenceComponentProps) {
         setPreference(newPreference);
         setExtensionStorage("preference", newPreference);
         props.getPreference(newPreference);
-        themedMessage.success(checked ? "已开启高清图片，下次更新图片时生效" : "已关闭高清图片，下次更新图片时生效");
+        themedMessage.success(checked ? "已开启高清图片" : "已关闭高清图片");
     }
     
     // 鼠标视差
@@ -371,7 +371,7 @@ function MenuPreferenceComponent(props: MenuPreferenceComponentProps) {
                         </HoverButton>
                     </Form.Item>
                     <Divider style={{borderColor: props.theme.secondaryFontColor}}/>
-                    <Form.Item label={"问候组件"} extra={"开启后展示问候组件，关闭则隐藏"}>
+                    <Form.Item label={"问候组件"} extra={"开启后展示问候组件"}>
                         <Switch
                             checkedChildren="已开启"
                             unCheckedChildren="已关闭"
@@ -383,7 +383,7 @@ function MenuPreferenceComponent(props: MenuPreferenceComponentProps) {
                             }}
                         />
                     </Form.Item>
-                    <Form.Item label={"天气组件"} extra={"开启后展示天气组件，关闭则隐藏"}>
+                    <Form.Item label={"天气组件"} extra={"开启后展示天气组件"}>
                         <Switch
                             checkedChildren="已开启"
                             unCheckedChildren="已关闭"
@@ -395,7 +395,7 @@ function MenuPreferenceComponent(props: MenuPreferenceComponentProps) {
                             }}
                         />
                     </Form.Item>
-                    <Form.Item label={"待办组件"} extra={"开启后展示待办组件，关闭则隐藏"}>
+                    <Form.Item label={"待办组件"} extra={"开启后展示待办组件"}>
                         <Switch
                             checkedChildren="已开启"
                             unCheckedChildren="已关闭"
@@ -407,7 +407,7 @@ function MenuPreferenceComponent(props: MenuPreferenceComponentProps) {
                             }}
                         />
                     </Form.Item>
-                    <Form.Item label={"倒数日组件"} extra={"开启后展示倒数日组件，关闭则隐藏"}>
+                    <Form.Item label={"倒数日组件"} extra={"开启后展示倒数日组件"}>
                         <Switch
                             checkedChildren="已开启"
                             unCheckedChildren="已关闭"
@@ -419,7 +419,7 @@ function MenuPreferenceComponent(props: MenuPreferenceComponentProps) {
                             }}
                         />
                     </Form.Item>
-                    <Form.Item label={"专注组件"} extra={"开启后展示专注组件，关闭则隐藏"}>
+                    <Form.Item label={"专注组件"} extra={"开启后展示专注组件"}>
                         <Switch
                             checkedChildren="已开启"
                             unCheckedChildren="已关闭"
@@ -431,7 +431,7 @@ function MenuPreferenceComponent(props: MenuPreferenceComponentProps) {
                             }}
                         />
                     </Form.Item>
-                    <Form.Item label={"搜索框组件"} extra={"开启后展示搜索框和快速链接，关闭则隐藏"}>
+                    <Form.Item label={"搜索框和快速链接组件"} extra={"开启后展示搜索框和快速链接组件"}>
                         <Switch
                             checkedChildren="已开启"
                             unCheckedChildren="已关闭"

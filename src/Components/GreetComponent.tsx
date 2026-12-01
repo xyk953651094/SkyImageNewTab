@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from "react";
-import {Button, Divider, Flex, Popover, Progress, Row, Col, Typography} from "antd";
+import {Button, Flex, Popover, Progress, Row, Col, Typography} from "antd";
 import {MoreOutlined} from "@ant-design/icons";
 import {getTimeDetails} from "../TypeScripts/PublicFunctions";
 import {ThemeInterface} from "../TypeScripts/PublicInterface";
@@ -92,11 +92,9 @@ function GreetComponent(props: GreetComponentProps) {
         loadHoliday();
     }, []);
 
-    const labelStyle = {
-        color: props.theme.secondaryFontColor,
-        width: "36px",
-        flexShrink: 0,
-    };
+    // 年轮按公历算（Poem 项目走农历岁轮），百分比由上方进度条表达、不写进文案
+    const yearText = dayContext.dayOfYear === 1 ? "今日元旦" : `已过 ${dayContext.dayOfYear} 天`;
+    const termText = `${dayContext.term.name} 第 ${dayContext.term.daysIntoTerm + 1} 天`;
 
     const popoverTitle = (
         <Row align={"middle"}>
@@ -115,32 +113,18 @@ function GreetComponent(props: GreetComponentProps) {
 
     const popoverContent = (
         <Flex vertical gap="small">
-            <Flex align="center" gap={12}>
-                <Text style={labelStyle}>{"节气"}</Text>
-                <HoverButton theme={props.theme}>
-                    {`${dayContext.term.name} · 第 ${dayContext.term.daysIntoTerm + 1} 天`}
-                </HoverButton>
-            </Flex>
-
-            <Divider size="small" style={{margin: "0px", borderColor: props.theme.secondaryFontColor}}/>
-
-            <Flex align="center" gap={12}>
-                <Text style={labelStyle}>{"年轮"}</Text>
-                <Flex vertical gap={4} flex={1}>
-                    <Progress
-                        percent={yearPercent}
-                        size={{height: 8}}
-                        showInfo={false}
-                        styles={{
-                            rail: {backgroundColor: "rgba(128, 128, 128, 0.28)"},
-                            track: {backgroundColor: props.theme.primaryColor},
-                        }}
-                    />
-                    <Text style={{color: props.theme.secondaryFontColor}}>
-                        {`已过 ${dayContext.dayOfYear} 天 · 还剩 ${dayContext.daysLeftInYear} 天 · ${yearPercent}%`}
-                    </Text>
-                </Flex>
-            </Flex>
+            <Progress
+                percent={yearPercent}
+                size={{height: 16}}
+                showInfo={false}
+                styles={{
+                    rail: {backgroundColor: "rgba(128, 128, 128, 0.28)"},
+                    track: {backgroundColor: props.theme.primaryColor},
+                }}
+            />
+            <HoverButton theme={props.theme}>
+                {`${yearText} · ${termText}`}
+            </HoverButton>
         </Flex>
     );
 

@@ -1,4 +1,6 @@
 .quickLinkBtn.ant-btn-text {
+    position: relative;
+    z-index: 2;
     color: var(--qlb-font);
     background-color: var(--qlb-bg);
     cursor: pointer;
@@ -14,6 +16,7 @@
 
 .quickLinkGroup {
     position: relative;
+    z-index: 2;
     overflow: hidden;
     background-color: var(--qlb-bg);
 

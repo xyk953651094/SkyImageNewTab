@@ -20,6 +20,7 @@ interface SearchComponentProps {
 function SearchComponent(props: SearchComponentProps) {
     const [searchValue, setSearchValue] = useState<string>("");
     const [searchEngine, setSearchEngine] = useState<string>("bing");
+    const [maskActive, setMaskActive] = useState<boolean>(false);
 
     const searchEngineDetail = getSearchEngineDetail(searchEngine);
 
@@ -51,33 +52,48 @@ function SearchComponent(props: SearchComponentProps) {
     }
 
     return (
-        <Input
-            className={"searchInput"}
-            size={"large"}
-            placeholder={"按下 Enter 键搜索"}
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-            onPressEnter={inputOnPressEnter}
-            prefix={
-                <>
-                    <HoverButton
-                        theme={props.theme}
-                        size={"small"}
-                        icon={<i className={"bi bi-" + searchEngine}/>}
-                        onClick={searchEngineBtnOnClick}
-                    >
-                        {searchEngineDetail.searchEngineName}
-                    </HoverButton>
-                    <Divider orientation={"vertical"} style={{borderColor: props.theme.secondaryFontColor}}/>
-                </>
-            }
-            suffix={<SearchOutlined/>}
-            styles={{
-                root: {backgroundColor: props.theme.secondaryColor},
-                input: {color: props.theme.secondaryFontColor},
-                suffix: {color: props.theme.secondaryFontColor}
-            }}
-        />
+        <>
+            <div
+                className={"searchMask" + (maskActive ? " searchMaskActive" : "")}
+                onMouseDown={(e) => {
+                    if (e.nativeEvent.button === 0) {
+                        setMaskActive(false);
+                    }
+                }}
+            />
+            <Input
+                className={"searchInput"}
+                size={"large"}
+                placeholder={"按下 Enter 键搜索"}
+                value={searchValue}
+                onMouseDown={(e) => {
+                    if (e.nativeEvent.button === 0) {
+                        setMaskActive(true);
+                    }
+                }}
+                onChange={(e) => setSearchValue(e.target.value)}
+                onPressEnter={inputOnPressEnter}
+                prefix={
+                    <>
+                        <HoverButton
+                            theme={props.theme}
+                            size={"small"}
+                            icon={<i className={"bi bi-" + searchEngine}/>}
+                            onClick={searchEngineBtnOnClick}
+                        >
+                            {searchEngineDetail.searchEngineName}
+                        </HoverButton>
+                        <Divider orientation={"vertical"} style={{borderColor: props.theme.secondaryFontColor}}/>
+                    </>
+                }
+                suffix={<SearchOutlined/>}
+                styles={{
+                    root: {backgroundColor: props.theme.secondaryColor},
+                    input: {color: props.theme.secondaryFontColor},
+                    suffix: {color: props.theme.secondaryFontColor}
+                }}
+            />
+        </>
     );
 }
 

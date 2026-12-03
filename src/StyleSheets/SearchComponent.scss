@@ -1,4 +1,6 @@
 .searchInput.ant-input-affix-wrapper {
+    position: relative;
+    z-index: 2;
     width: 750px;
     max-width: 80vw;
     border-color: transparent;
@@ -11,4 +13,22 @@
         color: currentColor;
         opacity: 0.6;
     }
+}
+
+/* 搜索聚焦遮罩：与 antd Drawer 遮罩同色，backdrop-filter 模糊其下已绘制的内容；
+   层级 1，搜索框与快速链接（层级 2）保持清晰，header/footer 由 filter 单独模糊 */
+.searchMask {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background-color: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(5px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s;
+}
+
+.searchMaskActive {
+    opacity: 1;
+    visibility: visible;
 }

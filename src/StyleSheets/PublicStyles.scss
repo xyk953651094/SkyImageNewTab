@@ -80,6 +80,13 @@ html, body {
     }
 }
 
+/* 搜索遮罩激活时：header/footer 在内容层之上，遮罩盖不住，改用 filter 自身模糊并屏蔽点击 */
+.ant-layout:has(.searchMaskActive) .layoutHeader,
+.ant-layout:has(.searchMaskActive) .layoutFooter {
+    filter: blur(5px) brightness(0.75);
+    pointer-events: none;
+}
+
 .layoutFooter {
     position: fixed;
     bottom: 0;

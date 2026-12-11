@@ -4,27 +4,16 @@ import {ReloadOutlined} from "@ant-design/icons";
 import {createThemedMessage, isEmpty} from "../TypeScripts/PublicFunctions";
 import {getExtensionStorage, setExtensionStorage} from "../TypeScripts/StorageFunctions";
 import {httpRequest, HttpRequestError} from "../TypeScripts/RequestFunctions";
-import {clientId, imageHistoryMaxSize, imageSwitchingInterval} from "../TypeScripts/PublicConstants";
+import {clientId, fallbackImageData, imageHistoryMaxSize, imageSwitchingInterval} from "../TypeScripts/PublicConstants";
 import {
     ImageHistoryItemInterface,
     PreferenceInterface,
     ThemeInterface,
     UnsplashImageDataInterface
 } from "../TypeScripts/PublicInterface";
-import defaultImage from "../Assets/DefaultImages/defaultImage-1.jpg";
-import defaultImageJson from "../Assets/DefaultImages/defaultImageData-1.json";
 
 const MESSAGE_KEY = "wallpaper_fetching";
 const COOLDOWN_MS = 5 * 60 * 1000;
-
-/** 兜底图片：无缓存且请求失败时使用，URL 指向本地打包的资源 */
-const fallbackImageData: UnsplashImageDataInterface = {
-    ...(defaultImageJson as UnsplashImageDataInterface),
-    urls: {
-        full: defaultImage,
-        regular: defaultImage,
-    },
-};
 
 interface RefreshWallpaperComponentProps {
     theme: ThemeInterface;

@@ -1,9 +1,10 @@
-import React, {useRef, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {
     Button,
     message,
     Popover,
-    Select, Space,
+    Select,
+    Space,
     Typography
 } from "antd";
 import {
@@ -21,6 +22,7 @@ const {Text} = Typography;
 
 interface FocusComponentProps {
     theme: ThemeInterface;
+    fontFamily: string;
 }
 
 function FocusComponent(props: FocusComponentProps) {
@@ -28,7 +30,7 @@ function FocusComponent(props: FocusComponentProps) {
     const [focusSound, setFocusSound] = useState<string>("none");
     
     const audioRef = useRef<HTMLAudioElement | null>(null);
-    const themedMessage = createThemedMessage(props.theme, undefined, message);
+    const themedMessage = createThemedMessage(props.theme, props.fontFamily, message);
 
     // 白噪音选项
     const SOUND_OPTIONS = [
@@ -60,6 +62,13 @@ function FocusComponent(props: FocusComponentProps) {
             audioRef.current.pause();
         }
     }
+
+    // 在偏好里关掉专注组件时，<audio> 只是脱离 DOM 不会自行暂停，得显式停掉
+    useEffect(() => {
+        return () => {
+            stopSound();
+        };
+    }, []);
 
     // 切换专注模式
     function toggleFocusMode() {

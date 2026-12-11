@@ -19,6 +19,7 @@ interface QuickLinkItem {
 
 interface QuickLinkComponentProps {
     theme: ThemeInterface;
+    fontFamily: string;
 }
 
 function QuickLinkComponent(props: QuickLinkComponentProps) {
@@ -27,7 +28,7 @@ function QuickLinkComponent(props: QuickLinkComponentProps) {
     const [inputName, setInputName] = useState<string>("");
     const [inputUrl, setInputUrl] = useState<string>("");
 
-    const themedMessage = createThemedMessage(props.theme, undefined, message);
+    const themedMessage = createThemedMessage(props.theme, props.fontFamily, message);
 
     // 持久化链接列表
     async function saveLinkList(list: QuickLinkItem[]) {
@@ -64,9 +65,13 @@ function QuickLinkComponent(props: QuickLinkComponentProps) {
             return;
         }
 
+        const trimmedUrl = inputUrl.trim();
+        // 漏写协议会被浏览器当作站内相对路径，统一补 https；javascript: 之类也随之变成打不开的域名，不会被执行
+        const url = /^https?:\/\//i.test(trimmedUrl) ? trimmedUrl : `https://${trimmedUrl}`;
+
         const newItem: QuickLinkItem = {
             name: inputName.trim(),
-            url: inputUrl.trim(),
+            url,
             timeStamp: Date.now(),
         };
 

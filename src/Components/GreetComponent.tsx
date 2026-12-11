@@ -8,6 +8,7 @@ import {httpRequest} from "../TypeScripts/RequestFunctions";
 import {getDayContext} from "../TypeScripts/ChineseCalendar";
 import {getGreetInfo, pickGreetPhrase} from "../TypeScripts/GreetComponent";
 import {HoverButton} from "./PublicComponents/PublicButton";
+import "../StyleSheets/PublicStyles.scss";
 
 const {Text} = Typography;
 
@@ -33,6 +34,9 @@ function GreetComponent(props: GreetComponentProps) {
     const phrase = pickGreetPhrase(dayContext, "daily", now);
     const greetInfo = getGreetInfo();
     const yearPercent = Math.round(dayContext.dayOfYear / (dayContext.dayOfYear + dayContext.daysLeftInYear) * 100);
+    // 年轮按公历算（Poem 项目走农历岁轮），百分比由上方进度条表达、不写进文案
+    const yearText = dayContext.dayOfYear === 1 ? "今日元旦" : `已过 ${dayContext.dayOfYear} 天`;
+    const termText = `${dayContext.term.name} 第 ${dayContext.term.daysIntoTerm + 1} 天`;
 
     const [festivalText, setFestivalText] = useState<string>("");
 
@@ -91,10 +95,6 @@ function GreetComponent(props: GreetComponentProps) {
 
         loadHoliday();
     }, []);
-
-    // 年轮按公历算（Poem 项目走农历岁轮），百分比由上方进度条表达、不写进文案
-    const yearText = dayContext.dayOfYear === 1 ? "今日元旦" : `已过 ${dayContext.dayOfYear} 天`;
-    const termText = `${dayContext.term.name} 第 ${dayContext.term.daysIntoTerm + 1} 天`;
 
     const popoverTitle = (
         <Row align={"middle"}>

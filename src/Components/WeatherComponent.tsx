@@ -102,20 +102,20 @@ function WeatherComponent(props: WeatherComponentProps) {
 
     // 请求天气 API
     async function fetchWeather() {
-        try {
-            const resultData = await httpRequest<any>(WEATHER_API_URL, {method: "GET"});
-            await setExtensionStorage(STORAGE_KEY_REQUEST_TIME, Date.now());
+        const resultData = await httpRequest<any>(WEATHER_API_URL, {method: "GET"}).catch(() => null);
 
-            if (resultData?.status === "success" && resultData?.data?.weatherData) {
-                await setExtensionStorage(STORAGE_KEY_WEATHER, resultData.data);
-                setInfo(parseWeatherInfo(resultData.data));
-            }
-        } catch {
-            // 请求失败时使用上一次缓存
-            const [lastWeather] = await getExtensionStorage([STORAGE_KEY_WEATHER]);
-            if (lastWeather) {
-                setInfo(parseWeatherInfo(lastWeather));
-            }
+        // 仅在解析到有效数据时才记时间戳，否则限流返回 fail 会让缓存白等一小时不重试
+        if (resultData?.status === "success" && resultData?.data?.weatherData) {
+            await setExtensionStorage(STORAGE_KEY_REQUEST_TIME, Date.now());
+            await setExtensionStorage(STORAGE_KEY_WEATHER, resultData.data);
+            setInfo(parseWeatherInfo(resultData.data));
+            return;
+        }
+
+        // 请求抛错和限流返回 fail 都退回上一次的有效数据，否则界面会停在「暂无信息」
+        const [lastWeather] = await getExtensionStorage([STORAGE_KEY_WEATHER]);
+        if (lastWeather) {
+            setInfo(parseWeatherInfo(lastWeather));
         }
     }
 
@@ -192,7 +192,7 @@ function WeatherComponent(props: WeatherComponentProps) {
 
             <Divider size="small" style={{margin: "0px", borderColor: props.theme.secondaryFontColor}}/>
 
-            <HoverButton theme={props.theme} size={"large"} icon={<ClockCircleOutlined/>}>
+            <HoverButton theme={props.theme} icon={<ClockCircleOutlined/>}>
                 {`上次更新：${info.updated || PLACEHOLDER}`}
             </HoverButton>
         </Flex>

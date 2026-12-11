@@ -5,6 +5,7 @@ import {Image, message} from "antd";
 import {createThemedMessage, isEmpty} from "../TypeScripts/PublicFunctions";
 import {PreferenceInterface, ThemeInterface, UnsplashImageDataInterface} from "../TypeScripts/PublicInterface";
 import {decode} from "blurhash";
+import {fallbackImageData} from "../TypeScripts/PublicConstants";
 import {wallpaperDynamicEffect} from "../TypeScripts/WallpaperComponent";
 
 const MESSAGE_KEY = "wallpaper_loading";
@@ -80,6 +81,11 @@ function WallpaperComponent(props: WallpaperComponentProps) {
         setZoomActive(true);
     };
     
+    // 加载失败的图不会再触发 onLoad，提示只能自己收掉，否则会一直挂着
+    const handleImageError = () => {
+        themedMessage.destroy(MESSAGE_KEY);
+    };
+    
     return (
         <>
             <div key={imageLink} ref={imageWrapperRef} style={{
@@ -97,8 +103,10 @@ function WallpaperComponent(props: WallpaperComponentProps) {
                     className={"backgroundLayer"}
                     preview={false}
                     src={imageLink}
+                    fallback={fallbackImageData.urls.regular}
                     style={imageStyle}
                     onLoad={handleImageLoad}
+                    onError={handleImageError}
                 />
             </div>
             <canvas ref={canvasRef} style={canvasStyle} className={canvasClass}/>

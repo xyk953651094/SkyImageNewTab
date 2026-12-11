@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useMemo} from "react";
 import {Avatar, Button, Col, Divider, message, Popover, Row, Space, Typography} from "antd";
 import {
     CameraOutlined,
@@ -17,6 +17,7 @@ const btnMaxSize = 50;
 
 interface AuthorComponentProps {
     theme: ThemeInterface;
+    fontFamily: string;
     imageData: UnsplashImageDataInterface | null;
 }
 
@@ -53,10 +54,32 @@ const defaultImage: ImageInfo = {
 };
 
 function AuthorComponent(props: AuthorComponentProps) {
-    const [author, setAuthor] = useState<AuthorInfo>(defaultAuthor);
-    const [image, setImage] = useState<ImageInfo>(defaultImage);
+    const themedMessage = createThemedMessage(props.theme, props.fontFamily, message);
     
-    const themedMessage = createThemedMessage(props.theme, undefined, message);
+    // 作者与图片信息全部来自 props.imageData，渲染期派生即可，不必镜像成 state 再同步
+    const {author, image} = useMemo(() => {
+        const data = props.imageData;
+        if (!data) {
+            return {author: defaultAuthor, image: defaultImage};
+        }
+        const {user, links, urls, location, alt_description} = data;
+        return {
+            author: {
+                name: user.name,
+                link: user.links.html,
+                iconUrl: user.profile_image.large,
+                collections: user.total_collections,
+                likes: user.total_likes,
+                photos: user.total_photos,
+            },
+            image: {
+                link: links.html,
+                previewUrl: urls.regular,
+                location: location?.name ?? "暂无信息",
+                description: alt_description ?? "暂无信息",
+            },
+        };
+    }, [props.imageData]);
     
     function imageLinkBtnOnClick() {
         if (!isEmpty(image.link)) {
@@ -65,26 +88,6 @@ function AuthorComponent(props: AuthorComponentProps) {
             themedMessage.error("无跳转链接");
         }
     }
-    
-    useEffect(() => {
-        if (props.imageData) {
-            const {user, links, urls, location, alt_description} = props.imageData;
-            setAuthor({
-                name: user.name,
-                link: user.links.html,
-                iconUrl: user.profile_image.large,
-                collections: user.total_collections,
-                likes: user.total_likes,
-                photos: user.total_photos,
-            });
-            setImage({
-                link: links.html,
-                previewUrl: urls.regular,
-                location: location.name ?? "暂无信息",
-                description: alt_description ?? "暂无信息",
-            });
-        }
-    }, [props.imageData]);
     
     const popoverTitle = (
         <Row align={"middle"}>

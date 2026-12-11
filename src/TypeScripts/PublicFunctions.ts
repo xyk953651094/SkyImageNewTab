@@ -1,4 +1,4 @@
-import {colorRegExp} from "./PublicConstants"
+import {colorRegExp} from "./PublicConstants";
 import {ThemeInterface} from "./PublicInterface";
 
 // 获取日期与时间
@@ -107,16 +107,6 @@ function detectType(detections: Record<string, boolean>, fallback: string): stri
     return fallback;
 }
 
-// 判断设备型号
-export function getDeviceType(): string {
-    const ua = navigator.userAgent;
-    return detectType({
-        "iPhone": ua.includes("iPhone"),
-        "iPad": ua.includes("iPad"),
-        "Android": ua.includes("Android"),
-    }, "Other");
-}
-
 // 判断浏览器型号
 export function getBrowserType(): string {
     const ua = navigator.userAgent;
@@ -153,8 +143,7 @@ export function createThemedMessage(theme: ThemeInterface, fontFamily: string | 
         title: {color: theme.secondaryFontColor}
     };
     
-    const apply = (method: string, content: string) =>
-        isEmpty(theme) ? message[method]({content}) : message[method]({content, styles: themedStyles});
+    const apply = (method: string, content: string) => message[method]({content, styles: themedStyles});
     
     return {
         ...message,
@@ -164,10 +153,7 @@ export function createThemedMessage(theme: ThemeInterface, fontFamily: string | 
         warning: (content: string) => apply("warning", content),
         loading: (config: any) => {
             const normalized = typeof config === "string" ? {content: config} : config;
-            return isEmpty(theme) ? message.loading(normalized) : message.loading({
-                ...normalized,
-                styles: themedStyles
-            });
+            return message.loading({...normalized, styles: themedStyles});
         },
     };
 }

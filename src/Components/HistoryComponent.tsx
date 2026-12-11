@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useMemo, useState} from "react";
 import {Button, Carousel, Col, Empty, Flex, Image, List, message, Popover, Row, Space, Spin, Typography} from "antd";
 import {HistoryOutlined, FileImageOutlined} from "@ant-design/icons";
 import {unsplashUrl} from "../TypeScripts/PublicConstants";
@@ -11,14 +11,19 @@ const {Text} = Typography;
 
 interface HistoryComponentProps {
     theme: ThemeInterface;
+    fontFamily: string;
     imageHistory: ImageHistoryItemInterface[];
 }
 
 function HistoryComponent(props: HistoryComponentProps) {
-    const [imageHistory, setImageHistory] = useState<ImageHistoryItemInterface[]>([]);
-    const [imageLink, setImageLink] = useState<string>("");
+    const [activeIndex, setActiveIndex] = useState<number>(0);
     
-    const themedMessage = createThemedMessage(props.theme, undefined, message);
+    const themedMessage = createThemedMessage(props.theme, props.fontFamily, message);
+    
+    // 传进来的历史始终是旧图在前，只有展示要反转成最新一张打头
+    const displayHistory = useMemo(() => [...props.imageHistory].reverse(), [props.imageHistory]);
+    // 链接跟着当前这一格派生，新图插到队首让索引位移时也不会和看到的图对不上
+    const imageLink = displayHistory[activeIndex]?.imageLink ?? "";
     
     function imageLinkBtnOnClick() {
         if (!isEmpty(imageLink)) {
@@ -29,17 +34,8 @@ function HistoryComponent(props: HistoryComponentProps) {
     }
     
     function carouselOnChange(currentIndex: number) {
-        if (imageHistory[currentIndex]) {
-            setImageLink(imageHistory[currentIndex].imageLink);
-        }
+        setActiveIndex(currentIndex);
     }
-    
-    useEffect(() => {
-        if (!isEmpty(props.imageHistory) && !isEmpty(props.imageHistory[0].imageLink)) {
-            setImageHistory(props.imageHistory);
-            setImageLink(props.imageHistory[0].imageLink)
-        }
-    }, [props.imageHistory, props.theme]);
     
     const popoverTitle = (
         <Row align={"middle"}>
@@ -58,7 +54,7 @@ function HistoryComponent(props: HistoryComponentProps) {
     
     const popoverContent = (
         <List split={false}>
-            {imageHistory.length === 0 ? (
+            {displayHistory.length === 0 ? (
                 <List.Item>
                     <Flex justify="center" align="center" style={{width: "400px"}}>
                         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} styles={{description: {color: props.theme.secondaryFontColor} }} />
@@ -69,7 +65,7 @@ function HistoryComponent(props: HistoryComponentProps) {
                     <Carousel effect="fade" afterChange={carouselOnChange} arrows
                               style={{width: "400px", height: "250px"}}>
                         {
-                            imageHistory.map((item) => {
+                            displayHistory.map((item) => {
                                 return (
                                     <div key={item.index}
                                          style={{width: "400px", height: "250px", lineHeight: "250px"}}>

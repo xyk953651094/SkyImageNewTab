@@ -1,14 +1,24 @@
-import {PreferenceInterface} from './PublicInterface';
-import {getBrowserType, getDeviceType} from "./PublicFunctions";
+import {PreferenceInterface, UnsplashImageDataInterface} from './PublicInterface';
+import {getBrowserType} from "./PublicFunctions";
+import defaultImage from '../Assets/DefaultImages/defaultImage-1.jpg';
+import defaultImageJson from '../Assets/DefaultImages/defaultImageData-1.json';
 
 // 常用变量
-export const deviceType = getDeviceType();  // 获取当前设备类型
 export const browserType = getBrowserType();
 export const colorRegExp = /^#[0-9A-Fa-f]{6}$/;
 export const clientId = process.env.REACT_APP_UNSPLASH_ACCESS_KEY ?? "";
 export const unsplashUrl = "?utm_source=SkyNewTab&utm_medium=referral";  // Unsplash API规范
 export const imageHistoryMaxSize = 5;
 export const imageSwitchingInterval = 3600000;  // 图片切换间隔默认一小时 3600000
+
+/** 兜底图片：无缓存或远程图加载失败时使用，URL 指向本地打包的资源 */
+export const fallbackImageData: UnsplashImageDataInterface = {
+    ...(defaultImageJson as UnsplashImageDataInterface),
+    urls: {
+        full: defaultImage,
+        regular: defaultImage,
+    },
+};
 
 export const defaultPreference: PreferenceInterface = {
     showGreet: true,

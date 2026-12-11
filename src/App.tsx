@@ -39,7 +39,7 @@ function App() {
     const [imageData, setImageData] = useState<UnsplashImageDataInterface | null>(null);
     const [imageHistory, setImageHistory] = useState<ImageHistoryItemInterface[]>([]);
     const [preference, setPreference] = useState<PreferenceInterface>(defaultPreference);
-    const [preferenceLoaded, setPreferenceLoaded] = useState(false);
+    const [storageLoaded, setStorageLoaded] = useState(false);
     const hasNotifiedRef = useRef(false);
     
     const getImageData = useCallback((data: UnsplashImageDataInterface) => {
@@ -51,19 +51,14 @@ function App() {
     
     // Effect 1：仅在组件挂载时从 storage 加载历史与偏好
     useEffect(() => {
-        getExtensionStorage(["wallpaperHistory"]).then((result) => {
-            const [imageHistoryStorage] = result;
+        getExtensionStorage(["wallpaperHistory", "preference"]).then(([imageHistoryStorage, preferenceStorage]) => {
             if (imageHistoryStorage) {
-                setImageHistory([...imageHistoryStorage].reverse());
+                setImageHistory(imageHistoryStorage);
             }
-        });
-        
-        getExtensionStorage(["preference"]).then((result) => {
-            const [preferenceStorage] = result;
             if (preferenceStorage) {
                 setPreference(fixPreference(preferenceStorage));
             }
-            setPreferenceLoaded(true);
+            setStorageLoaded(true);
         });
     }, []);
     
@@ -79,7 +74,7 @@ function App() {
                 notification.open({
                     icon: null,
                     closable: false,
-                    title: "已更新至版本 V" + currentVersion + "，更新内容：",
+                    title: (lastNotifiedVersion === undefined ? "欢迎使用 V" : "已更新至版本 V") + currentVersion + "，更新内容：",
                     description: (
                         <Typography style={{marginBottom: 0}}>
                             <Paragraph>
@@ -118,63 +113,65 @@ function App() {
     
     return (
         <ConfigProvider locale={zhCN} theme={{token: {fontFamily: preference.fontFamily}}}>
-        <Layout>
-            <Header className={"layoutHeader"}>
-                <Row justify={"center"}>
-                    <Col span={20} style={{textAlign: "right"}}>
-                        <Space align={"center"}>
-                            {preference.showGreet && <GreetComponent theme={theme}/>}
-                            {preference.showWeather && <WeatherComponent theme={theme}/>}
-                            {preference.showTodo && <TodoComponent theme={theme}/>}
-                            {preference.showCountdown && <DailyComponent theme={theme}/>}
-                            {preference.showFocus && <FocusComponent theme={theme}/>}
-                            <MenuComponent
-                                theme={theme}
-                                preference={preference}
-                                getPreference={setPreference}
-                            />
-                        </Space>
-                    </Col>
-                </Row>
-            </Header>
-            <Content className={"layoutContent"}>
-                <Flex justify="center" align="center" style={{height: "100%"}}>
-                    <WallpaperComponent
-                        theme={theme}
-                        preference={preference}
-                        imageData={imageData}
-                    />
-                    <Flex vertical align="center" gap="middle">
-                        {preference.showSearch && <SearchComponent theme={theme}/>}
-                        {preference.showSearch && <QuickLinkComponent theme={theme}/>}
-                    </Flex>
-                </Flex>
-            </Content>
-            <Footer className={"layoutFooter"}>
-                <Row justify="center">
-                    <Col xs={0} sm={0} md={20} lg={20} xl={20} xxl={20} style={{textAlign: "right"}}>
-                        <Space align={"center"}>
-                            <AuthorComponent
-                                theme={theme}
-                                imageData={imageData}
-                            />
-                            <HistoryComponent
-                                theme={theme}
-                                imageHistory={imageHistory}
-                            />
-                            {preferenceLoaded && (
-                                <RefreshWallpaperComponent
+            <Layout>
+                <Header className={"layoutHeader"}>
+                    <Row justify={"center"}>
+                        <Col span={20} style={{textAlign: "right"}}>
+                            <Space align={"center"}>
+                                {preference.showGreet && <GreetComponent theme={theme}/>}
+                                {preference.showWeather && <WeatherComponent theme={theme}/>}
+                                {preference.showTodo && <TodoComponent theme={theme} fontFamily={preference.fontFamily}/>}
+                                {preference.showCountdown && <DailyComponent theme={theme} fontFamily={preference.fontFamily}/>}
+                                {preference.showFocus && <FocusComponent theme={theme} fontFamily={preference.fontFamily}/>}
+                                <MenuComponent
                                     theme={theme}
                                     preference={preference}
-                                    getImageData={getImageData}
-                                    getImageHistory={setImageHistory}
+                                    getPreference={setPreference}
                                 />
-                            )}
-                        </Space>
-                    </Col>
-                </Row>
-            </Footer>
-        </Layout>
+                            </Space>
+                        </Col>
+                    </Row>
+                </Header>
+                <Content className={"layoutContent"}>
+                    <Flex justify="center" align="center" style={{height: "100%"}}>
+                        <WallpaperComponent
+                            theme={theme}
+                            preference={preference}
+                            imageData={imageData}
+                        />
+                        <Flex vertical align="center" gap="middle">
+                            {preference.showSearch && <SearchComponent theme={theme}/>}
+                            {preference.showSearch && <QuickLinkComponent theme={theme} fontFamily={preference.fontFamily}/>}
+                        </Flex>
+                    </Flex>
+                </Content>
+                <Footer className={"layoutFooter"}>
+                    <Row justify="center">
+                        <Col xs={0} sm={0} md={20} lg={20} xl={20} xxl={20} style={{textAlign: "right"}}>
+                            <Space align={"center"}>
+                                <AuthorComponent
+                                    theme={theme}
+                                    fontFamily={preference.fontFamily}
+                                    imageData={imageData}
+                                />
+                                <HistoryComponent
+                                    theme={theme}
+                                    fontFamily={preference.fontFamily}
+                                    imageHistory={imageHistory}
+                                />
+                                {storageLoaded && (
+                                    <RefreshWallpaperComponent
+                                        theme={theme}
+                                        preference={preference}
+                                        getImageData={getImageData}
+                                        getImageHistory={setImageHistory}
+                                    />
+                                )}
+                            </Space>
+                        </Col>
+                    </Row>
+                </Footer>
+            </Layout>
         </ConfigProvider>
     );
 }
